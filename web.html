@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One-Page Catalog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(255, 215, 0, 0.28), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(255, 0, 0, 0.18), transparent 30%),
+        linear-gradient(180deg, #fff8cc 0%, #fffdf5 40%, #ffffff 100%);
+    }
+
+    .product-image {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    .brand-logo {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    .catalog-shell {
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .floating-checkout {
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.16);
+    }
+
+    .grid-fade {
+      opacity: 1;
+      transition: opacity 220ms ease;
+    }
+
+    .grid-fade.is-fading {
+      opacity: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900">
+  <div class="mx-auto max-w-7xl px-4 pb-32 pt-6 sm:px-6 lg:px-8">
+    <header class="catalog-shell overflow-hidden rounded-[2rem] border border-yellow-200 shadow-xl shadow-yellow-100/50">
+      <div class="grid gap-8 px-6 py-8 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:px-10 lg:py-10">
+        <div class="flex items-start gap-4 sm:gap-5">
+          <div class="w-20 shrink-0 overflow-hidden rounded-[1.5rem] border border-yellow-300 bg-white p-2 shadow-lg shadow-yellow-100 sm:w-24">
+            <img
+              src="12.png"
+              alt="Brand logo"
+              class="brand-logo rounded-[1rem]"
+            >
+          </div>
+          <div>
+          <span class="inline-flex items-center rounded-full bg-yellow-300 px-4 py-1 text-sm font-semibold tracking-wide text-slate-900">
+            Tuala Sulam Yoena
+          </span>
+          <h1 class="mt-4 max-w-2xl text-4xl font-black leading-tight sm:text-3xl">
+            ✔ Kualiti Sulaman Kemasㅤㅤㅤ
+            ✔ Design Ikut Permintaanㅤㅤㅤ
+            ✔ Sesuai Untuk Semua Even
+          </h1>
+          <p class="mt-4 max-w-2xl text-base leading-7 text-slate-700 sm:text-lg">
+            Pilih kegemaran, tetapkan kuantiti, dan hantar pesanan terus ke WhatsApp dengan satu klik.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="#catalog" class="inline-flex items-center justify-center rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-red-700">
+              Browse Catalog
+            </a>
+            <div class="inline-flex items-center rounded-full border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700">
+              Yellow highlights, red checkout, mobile-ready
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="overflow-hidden rounded-[1.75rem] bg-yellow-300 p-3 shadow-lg shadow-yellow-200/70">
+            <img
+              src="5.png"
+              alt="Featured product"
+              class="product-image rounded-[1.25rem]"
+            >
+          </div>
+          <div class="mt-8 overflow-hidden rounded-[1.75rem] bg-red-100 p-3 shadow-lg shadow-red-100/70">
+            <img
+              src="8.png"
+              alt="Featured product"
+              class="product-image rounded-[1.25rem]"
+            >
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="mt-8 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-3xl border border-yellow-200 bg-yellow-200/70 p-5 shadow-sm">
+        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-700">Products</p>
+        <p id="productCount" class="mt-2 text-3xl font-black">6</p>
+      </div>
+      <div class="rounded-3xl border border-red-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-700">Selected Items</p>
+        <p id="selectedCount" class="mt-2 text-3xl font-black">0</p>
+      </div>
+      <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-700">Estimated Total</p>
+        <p id="totalPrice" class="mt-2 text-3xl font-black">RM0.00</p>
+      </div>
+    </section>
+
+    <section class="mt-6">
+      <div
+        id="categoryBar"
+        class="flex flex-wrap gap-3 overflow-x-auto rounded-[1.75rem] border border-yellow-200 bg-white/80 p-3 shadow-sm"
+        aria-label="Product categories"
+      ></div>
+    </section>
+
+    <main id="catalog" class="mt-8">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-red-600">Catalog</p>
+          <h2 class="mt-2 text-3xl font-black">Choose your favorites</h2>
+        </div>
+      </div>
+
+      <div id="productGrid" class="grid-fade mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"></div>
+    </main>
+  </div>
+
+  <div class="floating-checkout fixed bottom-0 left-0 right-0 border-t border-slate-200 bg-white/95 px-4 py-4 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-14 shrink-0 overflow-hidden rounded-2xl border border-yellow-300 bg-yellow-100 p-1.5 shadow-sm">
+          <img
+            src="12.png"
+            alt="Brand logo"
+            class="brand-logo rounded-xl"
+          >
+        </div>
+        <div>
+          <p class="text-sm font-semibold text-slate-500">WhatsApp Order Summary</p>
+          <p id="checkoutSummary" class="text-base font-bold text-slate-900">No items selected yet.</p>
+        </div>
+      </div>
+      <button
+        id="checkoutButton"
+        type="button"
+        class="inline-flex w-full items-center justify-center rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto"
+        disabled
+      >
+        Checkout via WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const whatsappBaseUrl = "https://wa.me/601139900906?text=";
+
+    const products = [
+      {
+        id: 1,
+        name: "Tuala Family Day",
+        price: 39.9,
+        category: "Tuala Muka",
+        image: "1.png"
+      },
+      {
+        id: 2,
+        name: "Tuala Family Day",
+        price: 129.0,
+        category: "Tuala Muka",
+        image: "2.png"
+      },
+      {
+        id: 3,
+        name: "Tuala Family Day",
+        price: 54.5,
+        category: "Tuala Muka",
+        image: "3.png"
+      },
+      {
+        id: 4,
+        name: "Tuala Family Day",
+        price: 32.0,
+        category: "Tuala Muka",
+        image: "4.png"
+      },
+      {
+        id: 5,
+        name: "Tuala Hadiah Program",
+        price: 88.9,
+        category: "Tuala Muka",
+        image: "5.png"
+      },
+      {
+        id: 6,
+        name: "Tuala Hadiah Program",
+        price: 149.0,
+        category: "Tuala Muka",
+        image: "6.png"
+      },
+      {
+        id: 7,
+        name: "Tuala Hadiah Program",
+        price: 149.0,
+        category: "Tuala Muka",
+        image: "7.png"
+      },
+      {
+        id: 8,
+        name: "Tuala Hadiah Program",
+        price: 79.9,
+        category: "Tuala Muka",
+        image: "8.png"
+      }
+    ];
+
+    const categories = ["All", "Tuala Muka", "Tuala Mandi", "Tuala Tangan"];
+    let activeCategory = "All";
+
+    const state = products.reduce((accumulator, product) => {
+      accumulator[product.id] = {
+        selected: false,
+        quantity: 1
+      };
+      return accumulator;
+    }, {});
+
+    const productGrid = document.getElementById("productGrid");
+    const selectedCountEl = document.getElementById("selectedCount");
+    const totalPriceEl = document.getElementById("totalPrice");
+    const checkoutSummaryEl = document.getElementById("checkoutSummary");
+    const checkoutButton = document.getElementById("checkoutButton");
+    const productCountEl = document.getElementById("productCount");
+    const categoryBar = document.getElementById("categoryBar");
+
+    function formatPrice(value) {
+      return new Intl.NumberFormat("en-MY", {
+        style: "currency",
+        currency: "MYR"
+      }).format(value);
+    }
+
+    function getSelectedProducts() {
+      return products
+        .filter((product) => state[product.id].selected)
+        .map((product) => ({
+          ...product,
+          quantity: state[product.id].quantity,
+          subtotal: product.price * state[product.id].quantity
+        }));
+    }
+
+    function getVisibleProducts() {
+      if (activeCategory === "All") {
+        return products;
+      }
+
+      return products.filter((product) => product.category === activeCategory);
+    }
+
+    function buildWhatsAppMessage(selectedProducts, total) {
+      const itemText = selectedProducts
+        .map((product) => `${product.name} x ${product.quantity}`)
+        .join(", ");
+
+      return `Hello, saya nak order: ${itemText}. Total: ${formatPrice(total)}`;
+    }
+
+    function renderCategories() {
+      categoryBar.innerHTML = categories.map((category) => {
+        const isActive = category === activeCategory;
+
+        return `
+          <button
+            type="button"
+            class="category-btn inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-bold transition ${isActive ? "bg-red-600 text-white shadow-lg shadow-red-200" : "bg-yellow-200 text-slate-900 hover:bg-yellow-300"}"
+            data-category="${category}"
+            aria-pressed="${isActive}"
+          >
+            ${category}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function updateCheckoutState() {
+      const selectedProducts = getSelectedProducts();
+      const visibleProducts = getVisibleProducts();
+      const total = selectedProducts.reduce((sum, product) => sum + product.subtotal, 0);
+      const totalQuantity = selectedProducts.reduce((sum, product) => sum + product.quantity, 0);
+
+      productCountEl.textContent = String(visibleProducts.length);
+      selectedCountEl.textContent = String(totalQuantity);
+      totalPriceEl.textContent = formatPrice(total);
+
+      if (selectedProducts.length === 0) {
+        checkoutSummaryEl.textContent = "No items selected yet.";
+        checkoutButton.disabled = true;
+        checkoutButton.dataset.url = "";
+        return;
+      }
+
+      checkoutSummaryEl.textContent = `${selectedProducts.length} product(s) selected • ${formatPrice(total)}`;
+      checkoutButton.disabled = false;
+
+      const message = buildWhatsAppMessage(selectedProducts, total);
+      checkoutButton.dataset.url = `${whatsappBaseUrl}${encodeURIComponent(message)}`;
+    }
+
+    function renderProducts() {
+      const visibleProducts = getVisibleProducts();
+
+      productGrid.innerHTML = visibleProducts.map((product) => {
+        const productState = state[product.id];
+
+        return `
+          <article class="catalog-shell overflow-hidden rounded-[1.75rem] border border-slate-200 shadow-lg shadow-slate-200/50 transition hover:-translate-y-1 hover:shadow-xl">
+            <div class="relative">
+              <img src="${product.image}" alt="${product.name}" class="product-image">
+              <div class="absolute left-4 top-4 rounded-full bg-yellow-300 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-900">
+                ${product.category}
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-xl font-black">${product.name}</h3>
+                  <p class="mt-1 text-sm text-slate-500">Boleh customize mengikut keperluan anda.</p>
+                </div>
+                <p class="whitespace-nowrap rounded-full bg-yellow-200 px-3 py-1 text-sm font-bold text-slate-900">
+                  ${formatPrice(product.price)}
+                </p>
+              </div>
+
+              <div class="mt-5 flex items-center justify-between gap-4">
+                <label class="text-sm font-semibold text-slate-600" for="qty-${product.id}">Quantity</label>
+                <div class="inline-flex items-center overflow-hidden rounded-full border border-slate-300 bg-white">
+                  <button
+                    type="button"
+                    class="quantity-btn px-4 py-2 text-lg font-bold text-slate-700 transition hover:bg-slate-100"
+                    data-action="decrease"
+                    data-id="${product.id}"
+                    aria-label="Decrease quantity for ${product.name}"
+                  >-</button>
+                  <input
+                    id="qty-${product.id}"
+                    type="number"
+                    min="1"
+                    value="${productState.quantity}"
+                    data-id="${product.id}"
+                    class="quantity-input w-16 border-x border-slate-200 bg-transparent px-2 py-2 text-center font-bold outline-none"
+                  >
+                  <button
+                    type="button"
+                    class="quantity-btn px-4 py-2 text-lg font-bold text-slate-700 transition hover:bg-slate-100"
+                    data-action="increase"
+                    data-id="${product.id}"
+                    aria-label="Increase quantity for ${product.name}"
+                  >+</button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="select-btn mt-5 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-bold transition ${productState.selected ? "bg-red-600 text-white hover:bg-red-700" : "border border-red-200 bg-white text-red-600 hover:bg-red-50"}"
+                data-id="${product.id}"
+              >
+                ${productState.selected ? "Selected" : "Add to Cart"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("") || `
+        <div class="catalog-shell col-span-full rounded-[1.75rem] border border-dashed border-yellow-300 p-10 text-center shadow-sm">
+          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-red-600">No Products</p>
+          <h3 class="mt-2 text-2xl font-black">No items in this category yet.</h3>
+          <p class="mt-2 text-slate-600">Try another category to view more products.</p>
+        </div>
+      `;
+
+      bindProductEvents();
+      updateCheckoutState();
+    }
+
+    function applyCategoryFilter(nextCategory) {
+      if (nextCategory === activeCategory) {
+        return;
+      }
+
+      activeCategory = nextCategory;
+      renderCategories();
+      productGrid.classList.add("is-fading");
+
+      window.setTimeout(() => {
+        renderProducts();
+        requestAnimationFrame(() => {
+          productGrid.classList.remove("is-fading");
+        });
+      }, 120);
+    }
+
+    function bindProductEvents() {
+      document.querySelectorAll(".quantity-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          const productId = Number(button.dataset.id);
+          const action = button.dataset.action;
+          const currentQty = state[productId].quantity;
+
+          state[productId].quantity = action === "increase"
+            ? currentQty + 1
+            : Math.max(1, currentQty - 1);
+
+          renderProducts();
+        });
+      });
+
+      document.querySelectorAll(".quantity-input").forEach((input) => {
+        input.addEventListener("input", () => {
+          const productId = Number(input.dataset.id);
+          const parsedValue = Number.parseInt(input.value, 10);
+
+          state[productId].quantity = Number.isNaN(parsedValue) || parsedValue < 1 ? 1 : parsedValue;
+          updateCheckoutState();
+        });
+
+        input.addEventListener("change", () => {
+          const productId = Number(input.dataset.id);
+          if (!input.value || Number(input.value) < 1) {
+            state[productId].quantity = 1;
+            renderProducts();
+          }
+        });
+      });
+
+      document.querySelectorAll(".select-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          const productId = Number(button.dataset.id);
+          state[productId].selected = !state[productId].selected;
+          renderProducts();
+        });
+      });
+
+      document.querySelectorAll(".category-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          applyCategoryFilter(button.dataset.category);
+        });
+      });
+    }
+
+    checkoutButton.addEventListener("click", () => {
+      const url = checkoutButton.dataset.url;
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    renderCategories();
+    renderProducts();
+  </script>
+</body>
+</html>
